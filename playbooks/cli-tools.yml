@@ -1,0 +1,14 @@
+---
+- name: Install Rust CLI tools on macOS
+  hosts: localhost
+  tasks:
+    - name: Install Rust CLI tools using Homebrew
+      homebrew:
+        name: "{{ item }}"
+        state: present
+      with_items:
+        - bat
+        - ripgrep
+        - eza
+        - fd
+        - git-delta

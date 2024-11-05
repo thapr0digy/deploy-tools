@@ -1,0 +1,54 @@
+- name: Install and configure terminals on macOS
+  hosts: localhost
+  tasks:
+    - name: Ensure Homebrew is installed
+      shell: which brew
+      register: brew_check
+      ignore_errors: yes
+
+    - name: Print Homebrew installation check
+      debug:
+        msg: "Homebrew is located at: {{ brew_check.stdout }}"
+      when: brew_check.rc == 0
+
+    - name: Homebrew not found message
+      debug:
+        msg: "Homebrew is not installed."
+      when: brew_check.rc != 0
+
+    - name: Install Warp Terminal
+      homebrew_cask:
+        name: warp
+        state: present
+
+    - name: Install wezterm
+      homebrew_cask:
+        name: wezterm
+        state: present
+
+    - name: Copy .wezterm.lua to the user's home directory
+      copy:
+        src: ../files/.wezterm.lua
+        dest: "{{ lookup('env', 'HOME') }}/.wezterm.lua"
+        owner: "{{ lookup('env', 'USER') }}"
+        mode: '0644'
+      check_mode: yes
+
+    - name: Install tmux on macOS using Homebrew
+      homebrew:
+        name: tmux
+        state: present
+      when: ansible_facts['os_family'] == 'Darwin'
+
+    - name: Install tmux on Debian/Ubuntu using apt
+      apt:
+        name: tmux
+        state: present
+        update_cache: yes
+      when: ansible_facts['os_family'] == 'Debian'
+
+    - name: Copy tmux configuration file
+      copy:
+        src: ../files/.tmux.conf
+        dest: "{{ lookup('env', 'HOME') }}/.tmux.conf"
+        mode: '0644'

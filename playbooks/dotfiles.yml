@@ -1,0 +1,25 @@
+---
+- hosts: localhost
+  tasks:
+    - name: Clone dotfiles repository
+      git:
+        repo: 'git@github.com:thapr0digy/dotfiles'
+        dest: '~/dotfiles'
+        version: 'master'
+        force: true
+
+    - name: Create symlinks for single dotfiles
+      file:
+        src: '~/dotfiles/.{{ item }}'
+        dest: '~/.{{ item }}'
+        state: link
+      loop:
+        - zshrc
+        - vimrc
+        - gitconfig
+        # Add other dotfiles as needed
+
+    - name: Copy configuration directory
+      copy:
+        src: '~/dotfiles/.config'
+        dest: '~/.config'

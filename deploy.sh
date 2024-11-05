@@ -10,16 +10,14 @@ echo "Installing all tools..."
 go install -v github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest
 go install -v github.com/projectdiscovery/httpx/cmd/httpx@latest
 go install -v github.com/projectdiscovery/nuclei/v2/cmd/nuclei@latest
-
-nuclei -update-templates
-GO111MODULE=on go install -v github.com/projectdiscovery/naabu/v2/cmd/naabu@latest
-GO111MODULE=on go install -v github.com/projectdiscovery/dnsx/cmd/dnsx@latest
-GO111MODULE=on go install -v github.com/projectdiscovery/proxify/cmd/proxify@latest
-GO111MODULE=on go install -v github.com/projectdiscovery/mapcidr/cmd/mapcidr@latest
-GO111MODULE=on go install -v github.com/projectdiscovery/notify/cmd/notify@latest
-GO111MODULE=on go install -v github.com/projectdiscovery/chaos-client/cmd/chaos@latest
-GO111MODULE=on go install -v github.com/projectdiscovery/shuffledns/cmd/shuffledns@latest
-GO111MODULE=on go install -v github.com/projectdiscovery/interactsh/cmd/interactsh-client@latest
+go install -v github.com/projectdiscovery/naabu/v2/cmd/naabu@latest
+go install -v github.com/projectdiscovery/dnsx/cmd/dnsx@latest
+go install -v github.com/projectdiscovery/proxify/cmd/proxify@latest
+go install -v github.com/projectdiscovery/mapcidr/cmd/mapcidr@latest
+go install -v github.com/projectdiscovery/notify/cmd/notify@latest
+go install -v github.com/projectdiscovery/chaos-client/cmd/chaos@latest
+go install -v github.com/projectdiscovery/shuffledns/cmd/shuffledns@latest
+go install -v github.com/projectdiscovery/interactsh/cmd/interactsh-client@latest
 
 # Web recon/fuzzer stuff
 go install -v github.com/ffuf/ffuf@latest
