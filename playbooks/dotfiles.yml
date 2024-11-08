@@ -5,7 +5,7 @@
       git:
         repo: 'git@github.com:thapr0digy/dotfiles'
         dest: '~/dotfiles'
-        version: 'master'
+        version: 'main'
         force: true
 
     - name: Create symlinks for single dotfiles
@@ -15,8 +15,9 @@
         state: link
       loop:
         - zshrc
-        - vimrc
-        - gitconfig
+        - wezterm.lua
+        - zsh_aliases
+        - tmux.conf
         # Add other dotfiles as needed
 
     - name: Copy configuration directory

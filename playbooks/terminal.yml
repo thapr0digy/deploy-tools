@@ -26,14 +26,6 @@
         name: wezterm
         state: present
 
-    - name: Copy .wezterm.lua to the user's home directory
-      copy:
-        src: ../files/.wezterm.lua
-        dest: "{{ lookup('env', 'HOME') }}/.wezterm.lua"
-        owner: "{{ lookup('env', 'USER') }}"
-        mode: '0644'
-      check_mode: yes
-
     - name: Install tmux on macOS using Homebrew
       homebrew:
         name: tmux
@@ -47,8 +39,12 @@
         update_cache: yes
       when: ansible_facts['os_family'] == 'Debian'
 
-    - name: Copy tmux configuration file
-      copy:
-        src: ../files/.tmux.conf
-        dest: "{{ lookup('env', 'HOME') }}/.tmux.conf"
-        mode: '0644'
+    - name: Install Oh My Zsh
+      shell: |
+        sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+      args:
+        creates: ~/.oh-my-zsh
+      environment:
+        ZSH: "{{ lookup('env', 'HOME') }}/.oh-my-zsh"
+        RUNZSH: no
+        KEEP_ZSHRC: yes

@@ -96,12 +96,12 @@
         - python_check.failed
 
     - name: Check if terraform is installed
-      command: which terraform
+      command: command terraform version
       register: terraform_check
       ignore_errors: yes
 
     - name: Install Terraform tap for Homebrew
-      homebrew_cask:
+      homebrew_tap:
         name: hashicorp/tap
         state: present
       when:
@@ -116,11 +116,49 @@
         - ansible_facts['os_family'] == 'Darwin'
         - terraform_check.failed
 
-    - name: Install Python on Debian/Ubuntu using apt
+    - name: Ensure gnupg is installed
       apt:
-        name: python3
-        state: latest
+        name: gnupg
+        state: present
+      when:
+        - ansible_facts['os_family'] == 'Debian'
+        - terraform.failed
+
+    - name: Add HashiCorp GPG key
+      apt_key:
+        url: https://apt.releases.hashicorp.com/gpg
+        state: present
+      when:
+        - ansible_facts['os_family'] == 'Debian'
+        - terraform.failed
+
+    - name: Add HashiCorp repository
+      apt_repository:
+        repo: "deb [arch=amd64] https://apt.releases.hashicorp.com $(lsb_release -cs) main"
+        state: present
+      when:
+        - ansible_facts['os_family'] == 'Debian'
+        - terraform.failed
+
+    - name: Update apt cache
+      apt:
         update_cache: yes
       when:
         - ansible_facts['os_family'] == 'Debian'
         - terraform.failed
+
+    - name: Install Terraform on Debian/Ubuntu using apt
+      apt:
+        name: terraform
+        state: present
+        update_cache: yes
+      when:
+        - ansible_facts['os_family'] == 'Debian'
+        - terraform.failed
+
+    - name: Install Python Poetry
+      shell: |
+        curl -sSL https://install.python-poetry.org | python3 -
+      args:
+        creates:
+          ~/.local/bin/poetry
