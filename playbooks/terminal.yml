@@ -48,3 +48,8 @@
         ZSH: "{{ lookup('env', 'HOME') }}/.oh-my-zsh"
         RUNZSH: no
         KEEP_ZSHRC: yes
+
+    - name: Install neovim
+      git:
+        repo: https://github.com/nvim-lua/kickstart.nvim.git
+        dest: "${XDG_CONFIG_HOME:-$HOME/.config}"/nvim

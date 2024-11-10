@@ -1,0 +1,6 @@
+host: localhost
+tasks:
+  - name: Install neovim
+    git:
+      repo: https://github.com/nvim-lua/kickstart.nvim.git 
+      dest: "${XDG_CONFIG_HOME:-$HOME/.config}"/nvim

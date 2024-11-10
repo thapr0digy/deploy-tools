@@ -1,6 +1,7 @@
 - import_playbook: build-tools.yml
 - import_playbook: cli-tools.yml
 - import_playbook: terminal.yml
+- import_playbook: nvim.yml
 - import_playbook: pentest-tools.yml
 - import_playbook: dotfiles.yml
 

@@ -1,8 +1,8 @@
 ---
-- name: Install Rust CLI tools on macOS
+- name: Install essential CLI tools on macOS
   hosts: localhost
   tasks:
-    - name: Install Rust CLI tools using Homebrew
+    - name: Rust tools
       homebrew:
         name: "{{ item }}"
         state: present
@@ -12,3 +12,8 @@
         - eza
         - fd
         - git-delta
+
+    - name: Password manager
+      homebrew:
+        name: 1password-cli
+        state: present
