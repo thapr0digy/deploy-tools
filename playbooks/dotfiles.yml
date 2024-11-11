@@ -18,9 +18,6 @@
         - wezterm.lua
         - zsh_aliases
         - tmux.conf
+        - config
         # Add other dotfiles as needed
 
-    - name: Copy configuration directory
-      copy:
-        src: '~/dotfiles/.config'
-        dest: '~/.config'
