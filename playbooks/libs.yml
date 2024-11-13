@@ -1,0 +1,7 @@
+- name: Install essential libraries
+  hosts: localhost
+  tasks:
+    - name: Install libpcap
+      homebrew:
+        name: libpcap
+        state: present

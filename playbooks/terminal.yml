@@ -1,43 +1,6 @@
 - name: Install and configure terminals on macOS
   hosts: localhost
   tasks:
-    - name: Ensure Homebrew is installed
-      shell: which brew
-      register: brew_check
-      ignore_errors: yes
-
-    - name: Print Homebrew installation check
-      debug:
-        msg: "Homebrew is located at: {{ brew_check.stdout }}"
-      when: brew_check.rc == 0
-
-    - name: Homebrew not found message
-      debug:
-        msg: "Homebrew is not installed."
-      when: brew_check.rc != 0
-
-    - name: Install Warp Terminal
-      homebrew_cask:
-        name: warp
-        state: present
-
-    - name: Install wezterm
-      homebrew_cask:
-        name: wezterm
-        state: present
-
-    - name: Install tmux on macOS using Homebrew
-      homebrew:
-        name: tmux
-        state: present
-      when: ansible_facts['os_family'] == 'Darwin'
-
-    - name: Install tmux on Debian/Ubuntu using apt
-      apt:
-        name: tmux
-        state: present
-        update_cache: yes
-      when: ansible_facts['os_family'] == 'Debian'
 
     - name: Install Oh My Zsh
       shell: |
@@ -48,8 +11,3 @@
         ZSH: "{{ lookup('env', 'HOME') }}/.oh-my-zsh"
         RUNZSH: no
         KEEP_ZSHRC: yes
-
-    - name: Install neovim
-      git:
-        repo: https://github.com/nvim-lua/kickstart.nvim.git
-        dest: "${XDG_CONFIG_HOME:-$HOME/.config}"/nvim

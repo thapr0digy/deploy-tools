@@ -1,0 +1,77 @@
+---
+- name: Add all necessary applications
+  hosts: localhost
+  tasks:
+
+    - name: Install build tools
+      homebrew:
+        name: "{{ item }}"
+        state: latest
+      with_items:
+        - llvm
+        - git
+        - go
+        - kubectl
+        - python
+
+    - name: Install Rust tools
+      homebrew:
+        name: "{{ item }}"
+        state: latest
+      with_items:
+        - bat
+        - ripgrep
+        - eza
+        - fd
+        - git-delta
+
+    - name: Install necessary apps
+      homebrew:
+        name: "{{ item }}"
+        state: present
+      with_items:
+        - 1password-cli
+        - tmux
+
+    - name: Install Homebrew cask apps
+      homebrew_cask:
+        name: "{{ item }}"
+        state: present
+      with_items:
+        - warp
+        - wezterm
+
+    - name: Install Rust using rustup
+      shell: |
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+      args:
+        creates: ~/.cargo/bin/rustc
+
+    - name: Ensure Cargo's bin directory is in PATH
+      lineinfile:
+        path: ~/.zshrc
+        line: 'export PATH="$HOME/.cargo/bin:$PATH"'
+        create: yes
+
+    - name: Install Terraform tap
+      homebrew_tap:
+        name: hashicorp/tap
+        state: present
+
+    - name: Install Terraform
+      homebrew:
+        name: hashicorp/tap/terraform
+        state: latest
+
+    - name: Install Python Poetry
+      shell: |
+        curl -sSL https://install.python-poetry.org | python3 -
+      args:
+        creates:
+          ~/.local/bin/poetry
+
+    - name: Install neovim
+      git:
+        repo: https://github.com/nvim-lua/kickstart.nvim.git
+        dest: "${XDG_CONFIG_HOME:-$HOME/.config}"/nvim
+

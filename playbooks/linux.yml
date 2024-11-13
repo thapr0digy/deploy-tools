@@ -1,0 +1,29 @@
+host: localhost
+tasks:
+
+  - name: Add HashiCorp GPG key
+    apt_key:
+      url: https://apt.releases.hashicorp.com/gpg
+      state: present
+
+  - name: Add HashiCorp repository
+    apt_repository:
+      repo: "deb [arch=amd64] https://apt.releases.hashicorp.com $(lsb_release -cs) main"
+      state: present
+
+  - name: Update Debian apt cache
+    apt:
+      update_cache: yes
+
+  - name: Install essential build tools
+    apt:
+      name: "{{ item }}"
+      state: latest
+      update_cache: yes
+    with_items:
+      - golang
+      - python3
+      - python3-pip
+      - gnupg
+      - terraform
+

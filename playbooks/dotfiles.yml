@@ -1,5 +1,6 @@
 ---
-- hosts: localhost
+- name: Copy over dotfile configuration
+  hosts: localhost
   tasks:
     - name: Clone dotfiles repository
       git:
