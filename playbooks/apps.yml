@@ -1,7 +1,11 @@
----
 - name: Add all necessary applications
   hosts: localhost
   tasks:
+    - name: Install homebrew
+      shell: |
+        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+      args:
+        creates: /opt/homebrew/bin/brew
 
     - name: Install build tools
       homebrew:
@@ -30,7 +34,8 @@
         name: "{{ item }}"
         state: present
       with_items:
-        - 1password-cli
+        - direnv
+        - neovim
         - tmux
 
     - name: Install Homebrew cask apps
@@ -38,6 +43,7 @@
         name: "{{ item }}"
         state: present
       with_items:
+        - 1password-cli
         - warp
         - wezterm
 
@@ -70,8 +76,7 @@
         creates:
           ~/.local/bin/poetry
 
-    - name: Install neovim
+    - name: Install kickstart neovim
       git:
         repo: https://github.com/nvim-lua/kickstart.nvim.git
-        dest: "${XDG_CONFIG_HOME:-$HOME/.config}"/nvim
-
+        dest: "{{ lookup('env', 'HOME') }}/.config/nvim"

@@ -19,6 +19,12 @@
         - wezterm.lua
         - zsh_aliases
         - tmux.conf
-        - config
-        # Add other dotfiles as needed
 
+    - name: Create symlinks for subdirectories
+      file:
+        src: '~/dotfiles/.config/{{ item }}'
+        dest: '~/.config/{{ item }}'
+        state: link
+      loop:
+        - subfinder
+        - tmux
