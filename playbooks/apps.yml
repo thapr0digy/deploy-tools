@@ -44,6 +44,7 @@
         state: present
       with_items:
         - 1password-cli
+        - google-cloud-sdk
         - warp
         - wezterm
 
@@ -80,3 +81,4 @@
       git:
         repo: https://github.com/nvim-lua/kickstart.nvim.git
         dest: "{{ lookup('env', 'HOME') }}/.config/nvim"
+        ignore_errors: true

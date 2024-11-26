@@ -11,3 +11,15 @@
         ZSH: "{{ lookup('env', 'HOME') }}/.oh-my-zsh"
         RUNZSH: no
         KEEP_ZSHRC: yes
+
+    - name: Add all the Nerd fonts
+      homebrew_cask:
+        name: "{{ item }}"
+      loop:
+        - font-fira-mono-nerd-font
+        - font-bitstream-vera-sans-mono-nerd-font
+        - font-hack-nerd-font
+        - font-noto-nerd-font
+        - font-sauce-code-pro-nerd-font
+        - font-space-mono-nerd-font
+        - font-terminess-ttf-nerd-font
