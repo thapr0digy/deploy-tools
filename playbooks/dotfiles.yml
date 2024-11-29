@@ -1,6 +1,8 @@
 ---
 - name: Copy over dotfile configuration
   hosts: localhost
+  vars_files:
+    - api_keys.yml
   tasks:
     - name: Clone dotfiles repository
       git:

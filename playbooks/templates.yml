@@ -1,0 +1,8 @@
+- hosts: localhost 
+  vars_files:
+    - '~/deploy-tools/api_keys.yml'
+  tasks:
+    - name: Add api keys for subfinder
+      template:
+        src: "~/dotfiles/.config/subfinder/provider-config.yaml.j2"
+        dest: "~/dotfiles/.config/subfinder/provider-config.yaml"
