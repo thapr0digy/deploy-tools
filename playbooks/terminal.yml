@@ -23,3 +23,8 @@
         - font-sauce-code-pro-nerd-font
         - font-space-mono-nerd-font
         - font-terminess-ttf-nerd-font
+
+    - name: Install tmux plugin manager
+      git:
+        repo: 'https://github.com/tmux-plugins/tpm' 
+        dest: '~/.tmux/plugins/tpm'

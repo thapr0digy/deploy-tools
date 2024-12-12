@@ -35,8 +35,11 @@
         state: present
       with_items:
         - direnv
+        - jq
         - neovim
+        - semgrep
         - tmux
+        - tlrc
 
     - name: Install Homebrew cask apps
       homebrew_cask:
@@ -81,4 +84,3 @@
       git:
         repo: https://github.com/nvim-lua/kickstart.nvim.git
         dest: "{{ lookup('env', 'HOME') }}/.config/nvim"
-        ignore_errors: true
