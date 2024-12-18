@@ -12,6 +12,8 @@
         name: "{{ item }}"
         state: latest
       with_items:
+        - docker
+        - colima
         - llvm
         - git
         - go
