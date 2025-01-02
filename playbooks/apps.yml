@@ -49,6 +49,7 @@
         state: present
       with_items:
         - 1password-cli
+        - ghostty
         - google-cloud-sdk
         - warp
         - wezterm
