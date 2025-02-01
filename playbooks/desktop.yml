@@ -1,0 +1,53 @@
+- name: Configure and rice desktop 
+  hosts: localhost
+  tasks:
+    - name: Install Aerospace
+      homebrew_cask:
+        name: "{{ item }}"
+        state: present
+      with_items:
+        - nikitabobko/tap/aerospace
+
+    - name: Add sketchybar tap
+      homebrew_tap:
+        name: FelixKratz/formulae
+        state: present
+
+    - name: Install sketchybar
+      homebrew:
+        name: sketchybar
+        state: present
+
+    - name: Install JankyBorders
+      homebrew:
+        name: borders
+        state: present
+
+    - name: Add Hack Nerd Font for sketchybar
+      homebrew_cask:
+        name: font-hack-nerd-font
+        state: present
+
+    - name: Hide macOS menu bar
+      community.general.osx_defaults:
+        key: _HIHideMenuBar
+        type: int
+        value: 1
+
+    - name: Disable menu bar in fullscreen
+      community.general.osx_defaults:
+        key: AppleMenuBarVisibleInFullscreen
+        type: int
+        value: 0
+
+    - name: Automatically hide dock
+      community.general.osx_defaults:
+        domain: com.apple.dock
+        key: autohide
+        type: int
+        value: 1
+
+    - name: Create sketchybar plugin directory
+      ansible.builtin.file:
+        path: ~/.config/sketchybar/plugins
+        state: directory

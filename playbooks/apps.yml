@@ -19,6 +19,7 @@
         - go
         - kubectl
         - python
+        - protobuf
 
     - name: Install Rust tools
       homebrew:
