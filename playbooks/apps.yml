@@ -19,6 +19,7 @@
         - go
         - kubectl
         - python
+        - python-setuptools
         - protobuf
 
     - name: Install Rust tools
