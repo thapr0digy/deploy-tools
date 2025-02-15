@@ -10,7 +10,7 @@
     - name: Install build tools
       homebrew:
         name: "{{ item }}"
-        state: latest
+        state: present 
       with_items:
         - docker
         - colima
@@ -25,12 +25,13 @@
     - name: Install Rust tools
       homebrew:
         name: "{{ item }}"
-        state: latest
+        state: present
       with_items:
         - bat
         - ripgrep
         - eza
         - fd
+        - fzf
         - git-delta
 
     - name: Install necessary apps
@@ -76,7 +77,7 @@
     - name: Install Terraform
       homebrew:
         name: hashicorp/tap/terraform
-        state: latest
+        state: present
 
     - name: Install Python Poetry
       shell: |
