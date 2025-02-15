@@ -28,3 +28,9 @@
       git:
         repo: 'https://github.com/tmux-plugins/tpm' 
         dest: '~/.tmux/plugins/tpm'
+
+    - name: Install kickstart neovim config
+      git:
+        repo: git@github:thapr0digy/kickstart.nvim
+        dest: "{{ lookup('env', 'HOME') }}/.config/nvim"
+
