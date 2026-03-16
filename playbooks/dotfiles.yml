@@ -28,5 +28,4 @@
         dest: '~/.config/{{ item }}'
         state: link
       loop:
-        - subfinder
         - tmux

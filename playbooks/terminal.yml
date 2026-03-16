@@ -31,6 +31,6 @@
 
     - name: Install kickstart neovim config
       git:
-        repo: git@github:thapr0digy/kickstart.nvim
+        repo: git@github.com:thapr0digy/kickstart.nvim
         dest: "{{ lookup('env', 'HOME') }}/.config/nvim"
 

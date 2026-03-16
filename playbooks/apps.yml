@@ -59,8 +59,6 @@
         - 1password-cli
         - ghostty
         - google-cloud-sdk
-        - warp
-        - wezterm
 
     - name: Install Rust using rustup
       shell: |
@@ -84,9 +82,3 @@
         name: hashicorp/tap/terraform
         state: present
 
-    - name: Install Python Poetry
-      shell: |
-        curl -sSL https://install.python-poetry.org | python3 -
-      args:
-        creates:
-          ~/.local/bin/poetry
