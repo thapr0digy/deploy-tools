@@ -2,5 +2,6 @@
 - import_playbook: libs.yml
 - import_playbook: terminal.yml
 - import_playbook: pentest.yml
+- import_playbook: ai-tools.yml
 - import_playbook: dotfiles.yml
 
