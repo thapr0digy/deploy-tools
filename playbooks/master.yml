@@ -1,7 +1,7 @@
 # Single entry point. Order matters:
 #   packages -> macOS settings -> dotfiles (owns ~/.zshrc)
 #   -> terminal (oh-my-zsh keeps the symlinked .zshrc) -> toolchains -> pentest -> ai tools
-# Secrets are separate (playbooks/secrets.yml) because they need the vault password.
+# Secrets are separate (playbooks/secrets.yml): they need 1Password unlocked.
 - import_playbook: packages.yml
 - import_playbook: macos.yml
 - import_playbook: dotfiles.yml
