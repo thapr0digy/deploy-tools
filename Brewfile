@@ -6,6 +6,8 @@
 tap "hashicorp/tap"
 tap "nikitabobko/tap"
 tap "FelixKratz/formulae"
+tap "atlassian/acli"
+tap "kunchenguid/tap"
 
 # ---------- Bootstrap / core ----------
 brew "ansible"
@@ -23,6 +25,12 @@ brew "pipx"
 brew "llvm"
 brew "protobuf"
 brew "tree-sitter"
+
+# ---------- AI / agents ----------
+brew "herdr"           # agent multiplexer (flowryn needs >= 0.7.5)
+brew "bun"             # builds flowryn
+brew "atlassian/acli/acli"   # Atlassian CLI, used by jira-axi
+cask "kunchenguid/tap/pi-launcher"   # signed, notarized launcher for the Pi agent (runs as `pi-signed`)
 
 # ---------- Containers / infra ----------
 brew "docker"          # CLI only; colima provides the runtime
