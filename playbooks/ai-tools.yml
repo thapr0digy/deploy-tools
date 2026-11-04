@@ -1,20 +1,37 @@
-- name: Install Kun Chen's agent toolset (axi tooling)
+# AI / agent tooling. Homebrew pieces (node, gh, bun, herdr, acli) are in the Brewfile.
+# Re-runs skip anything already installed at the wanted version.
+# Opt-in updates: ansible-playbook playbooks/ai-tools.yml --tags ai-update
+- name: AI and agent tooling
   hosts: localhost
   tags: [ai-tools]
   vars:
-    # firstmate is cloned, not installed to a bin dir — you `cd` into it and run `claude`.
-    firstmate_dest: "{{ ansible_env.HOME }}/firstmate"
-    local_bin: "{{ ansible_env.HOME }}/.local/bin"
+    home: "{{ ansible_env.HOME }}"
+    local_bin: "{{ home }}/.local/bin"
+    # firstmate is cloned, not installed to a bin dir: `cd ~/firstmate && claude`.
+    firstmate_dest: "{{ home }}/firstmate"
+    flowryn_dest: "{{ home }}/flowryn"
+    # Global npm CLIs. `version` pins one; omit it to take latest on first install.
+    # `hooks: true` runs `<tool> setup hooks` (adds a SessionStart hook for
+    # Claude Code / Codex) whenever the tool is installed or its version changes.
+    npm_tools:
+      - { name: gh-axi, hooks: true }
+      - { name: chrome-devtools-axi, hooks: true }
+      - { name: lavish-axi, hooks: true }
+      # Pinned: flowryn's task journal is verified against exactly this version
+      # (flowryn src/version.ts PINNED_TASKS_AXI). Bump together with flowryn.
+      - { name: tasks-axi, version: "0.2.5", hooks: true }
+      - { name: jira-axi, hooks: true }      # emilchristensen/atlassian-axi; wraps acli
+      - { name: sqlite-axi, hooks: true }    # SSBrouhard/sqlite-axi; read-only SQLite
+      - { name: backpass }                   # Kun Chen: trains AGENTS.md from your sessions
   tasks:
-    # node and gh come from the Brewfile; PATH for ~/.local/bin is set in apps.yml.
     - name: Ensure ~/.local/bin exists
       file:
         path: "{{ local_bin }}"
         state: directory
         mode: "0755"
 
-    # treehouse: prebuilt binary. Prepending ~/.local/bin to PATH steers the
-    # installer to the no-sudo location instead of /usr/local/bin.
+    # ---------------- Kun Chen tools with their own installers ----------------
+    # Prepending ~/.local/bin to PATH steers the installers to the no-sudo location.
     - name: Install treehouse
       shell: curl -fsSL https://kunchenguid.github.io/treehouse/install.sh | sh
       args:
@@ -22,35 +39,100 @@
       environment:
         PATH: "{{ local_bin }}:{{ ansible_env.PATH }}"
 
-    # no-mistakes: installs to ~/.no-mistakes/bin and symlinks into ~/.local/bin.
     - name: Install no-mistakes
       shell: curl -fsSL https://raw.githubusercontent.com/kunchenguid/no-mistakes/main/docs/install.sh | sh
       args:
-        creates: "{{ ansible_env.HOME }}/.no-mistakes/bin/no-mistakes"
+        creates: "{{ home }}/.no-mistakes/bin/no-mistakes"
       environment:
         PATH: "{{ local_bin }}:{{ ansible_env.PATH }}"
 
-    - name: Determine npm global prefix
-      command: npm prefix -g
-      register: npm_prefix
-      changed_when: false
-      check_mode: false
-
-    # axi CLIs: global npm install followed by the tool's own hook setup.
-    - name: Install axi CLI tools and set up their hooks
-      shell: "npm install -g {{ item }} && {{ item }} setup hooks"
-      args:
-        creates: "{{ npm_prefix.stdout }}/bin/{{ item }}"
-      loop:
-        - gh-axi
-        - chrome-devtools-axi
-        - lavish-axi
-        - tasks-axi
-
-    # firstmate is the crew-orchestration host: clone it, then `cd ~/firstmate && claude`.
-    # Clone-if-absent so local state isn't clobbered on re-runs.
-    - name: Clone firstmate
+    - name: Clone firstmate (only if absent)
       git:
         repo: https://github.com/kunchenguid/firstmate
         dest: "{{ firstmate_dest }}"
         update: no
+
+    # ---------------- axi CLIs (npm) ----------------
+    - name: Install axi CLIs (version-aware)
+      community.general.npm:
+        name: "{{ item.name }}"
+        version: "{{ item.version | default(omit) }}"
+        global: true
+        state: present
+      loop: "{{ npm_tools }}"
+      loop_control:
+        label: "{{ item.name }}{{ '@' ~ item.version if item.version is defined else '' }}"
+      register: npm_installs
+
+    - name: Set up agent hooks for newly installed or changed axi CLIs
+      command: "{{ item.item.name }} setup hooks"
+      loop: "{{ npm_installs.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+      when: item.changed and item.item.hooks | default(false)
+
+    # ---------------- flowryn (thapr0digy/flowryn) ----------------
+    # Needs bun + herdr (Brewfile), tasks-axi 0.2.5 (above), Claude Code (apps.yml).
+    - name: Clone flowryn (only if absent)
+      git:
+        repo: https://github.com/thapr0digy/flowryn
+        dest: "{{ flowryn_dest }}"
+        update: no
+
+    - name: Build flowryn (only if not built yet)
+      shell: bun install --frozen-lockfile && bun run build
+      args:
+        chdir: "{{ flowryn_dest }}"
+        creates: "{{ flowryn_dest }}/dist/flowryn"
+      # In --check the clone above doesn't happen, so there's nothing to build.
+      when: not ansible_check_mode
+
+    - name: Link flowryn onto PATH
+      file:
+        src: "{{ flowryn_dest }}/dist/flowryn"
+        dest: "{{ local_bin }}/flowryn"
+        state: link
+      # In --check the build above doesn't run, so the source can't exist yet.
+      ignore_errors: "{{ ansible_check_mode }}"
+
+    - name: Next steps for flowryn
+      debug:
+        msg: >-
+          flowryn is built. Interactive setup is yours to run in a real terminal:
+          `flowryn init`, then `flowryn doctor --contracts`, then `flowryn project add <path>`.
+
+    # ---------------- Opt-in updates: --tags ai-update ----------------
+    - name: Update unpinned axi CLIs to latest
+      community.general.npm:
+        name: "{{ item.name }}"
+        global: true
+        state: latest
+      loop: "{{ npm_tools | rejectattr('version', 'defined') | list }}"
+      loop_control:
+        label: "{{ item.name }}"
+      register: npm_updates
+      tags: [never, ai-update]
+
+    - name: Refresh hooks for updated axi CLIs
+      command: "{{ item.item.name }} setup hooks"
+      loop: "{{ npm_updates.results | default([]) }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+      when: item.changed and item.item.hooks | default(false)
+      tags: [never, ai-update]
+
+    - name: Pull latest flowryn
+      git:
+        repo: https://github.com/thapr0digy/flowryn
+        dest: "{{ flowryn_dest }}"
+        version: main
+      register: flowryn_pull
+      tags: [never, ai-update]
+
+    # flowryn's daemon applies a new clean build of a merged commit by itself.
+    - name: Rebuild flowryn when it changed
+      shell: bun install --frozen-lockfile && bun run build
+      args:
+        chdir: "{{ flowryn_dest }}"
+      when: flowryn_pull.changed
+      tags: [never, ai-update]
