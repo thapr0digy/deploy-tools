@@ -6,6 +6,7 @@
 tap "hashicorp/tap"
 tap "nikitabobko/tap"
 tap "FelixKratz/formulae"
+tap "malpern/tap"
 tap "atlassian/acli"
 tap "kunchenguid/tap"
 
@@ -123,6 +124,8 @@ cask "ghostty"
 cask "nikitabobko/tap/aerospace"
 brew "FelixKratz/formulae/sketchybar"
 brew "FelixKratz/formulae/borders"
+# Started by the sketchybar config (sketchybarrc) each time it loads
+brew "malpern/tap/sketchybar-toggle"
 
 # ---------- Fonts ----------
 cask "font-hack-nerd-font"
