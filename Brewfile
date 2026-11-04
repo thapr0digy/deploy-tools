@@ -1,0 +1,126 @@
+# Single source of truth for everything Homebrew installs.
+# `brew bundle` skips anything already installed, so re-running is cheap.
+# Check status:  brew bundle check --file=Brewfile --verbose
+# Upgrade later: brew bundle install --file=Brewfile --upgrade
+
+tap "hashicorp/tap"
+tap "nikitabobko/tap"
+tap "FelixKratz/formulae"
+
+# ---------- Bootstrap / core ----------
+brew "ansible"
+brew "git"
+brew "gh"
+brew "coreutils"
+
+# ---------- Languages & build ----------
+brew "go"
+brew "node"            # ships npm
+brew "python"
+brew "python-setuptools"
+brew "uv"
+brew "pipx"
+brew "llvm"
+brew "protobuf"
+brew "tree-sitter"
+
+# ---------- Containers / infra ----------
+brew "docker"          # CLI only; colima provides the runtime
+brew "colima"
+brew "kubectl"
+brew "hashicorp/tap/terraform"
+brew "awscli"
+brew "doctl"           # DigitalOcean
+cask "gcloud-cli"      # GCP (formerly google-cloud-sdk)
+
+# ---------- CLI quality of life ----------
+brew "bat"
+brew "ripgrep"
+brew "eza"
+brew "fd"
+brew "fzf"
+brew "git-delta"
+brew "direnv"
+brew "ffmpeg"
+brew "jq"
+brew "neovim"
+brew "poppler"
+brew "sevenzip"
+brew "tmux"
+brew "tlrc"
+brew "yazi"
+brew "zoxide"
+
+# ---------- Recon (ProjectDiscovery & friends, prebuilt bottles) ----------
+brew "libpcap"
+brew "subfinder"
+brew "httpx"
+brew "nuclei"
+brew "naabu"
+brew "dnsx"
+brew "proxify"
+brew "mapcidr"
+brew "notify"
+brew "chaos-client"
+brew "shuffledns"
+brew "uncover"
+brew "urlfinder"
+brew "cloudlist"
+brew "tlsx"
+brew "katana"
+brew "amass"
+brew "nmap"
+brew "masscan"
+
+# ---------- Web testing ----------
+brew "ffuf"
+brew "feroxbuster"
+brew "gau"
+brew "gf"
+brew "dalfox"
+brew "sqlmap"
+brew "arjun"
+brew "testssl"
+cask "caido"
+cask "burp-suite"
+cask "mitmproxy"
+
+# ---------- Cloud / SaaS security (GCP, Google Workspace, DigitalOcean) ----------
+brew "prowler"         # GCP + Google Workspace providers
+brew "scoutsuite"      # GCP
+brew "cloudfox"        # GCP attack-path enumeration
+brew "trivy"           # containers / IaC / k8s
+brew "gitleaks"
+brew "trufflehog"
+brew "semgrep"
+
+# ---------- Reverse engineering ----------
+brew "ghidra"
+
+# ---------- Engagement basics ----------
+cask "wireshark-app"
+brew "wireguard-tools"
+brew "openvpn"
+cask "tunnelblick"     # GUI OpenVPN client for .ovpn files
+cask "windows-app"     # RDP to the Windows fleet
+cask "obsidian"
+# Flameshot: cask disabled (fails Gatekeeper) -> installed by playbooks/flameshot.yml
+
+# ---------- Apps ----------
+cask "1password"
+cask "1password-cli"
+cask "ghostty"
+
+# ---------- Desktop rice ----------
+cask "nikitabobko/tap/aerospace"
+brew "FelixKratz/formulae/sketchybar"
+brew "FelixKratz/formulae/borders"
+
+# ---------- Fonts ----------
+cask "font-hack-nerd-font"
+cask "font-fira-mono-nerd-font"
+cask "font-bitstream-vera-sans-mono-nerd-font"
+cask "font-noto-nerd-font"
+cask "font-sauce-code-pro-nerd-font"
+cask "font-space-mono-nerd-font"
+cask "font-terminess-ttf-nerd-font"

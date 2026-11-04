@@ -1,0 +1,16 @@
+- name: Homebrew packages (Brewfile)
+  hosts: localhost
+  gather_facts: false
+  tags: [packages]
+  tasks:
+    # start.sh normally does this interactively first; this keeps master.yml
+    # usable on its own and is a no-op when everything is already installed.
+    - name: Check whether the Brewfile is satisfied
+      command: brew bundle check --file={{ playbook_dir }}/../Brewfile
+      register: bundle_check
+      changed_when: false
+      failed_when: false
+
+    - name: Install missing Brewfile entries
+      command: brew bundle install --file={{ playbook_dir }}/../Brewfile --no-upgrade
+      when: bundle_check.rc != 0

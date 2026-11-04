@@ -1,16 +1,60 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Bootstrap a fresh macOS machine. Safe to re-run: every step checks before acting.
+#   ./start.sh            full run
+#   ./start.sh --tags pentest   pass-through args go to ansible-playbook
+set -euo pipefail
+cd "$(dirname "$0")"
 
-# Launch point for setting up the system
+log() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
 
-# Install ansible so we can run all the playbooks
-pip3 install ansible
+# 1. Xcode Command Line Tools (git, compilers)
+if ! xcode-select -p >/dev/null 2>&1; then
+  log "Installing Xcode Command Line Tools (finish the GUI prompt, then re-run)"
+  xcode-select --install
+  exit 1
+fi
 
-# Run ansible playbook to retrieve essential tools
-ansible-playbook playbooks/apps.yml
-ansible-playbook playbooks/libs.yml
-ansible-playbook playbooks/terminal.yml
-ansible-playbook playbooks/pentest.yml
-ansible-playbook playbooks/ai-tools.yml
+# 2. Homebrew
+if ! command -v brew >/dev/null 2>&1 && [ ! -x /opt/homebrew/bin/brew ]; then
+  log "Installing Homebrew"
+  NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+fi
+eval "$(/opt/homebrew/bin/brew shellenv)"
+SHELLENV='eval "$(/opt/homebrew/bin/brew shellenv)"'
+touch "$HOME/.zprofile"
+grep -qF "brew shellenv" "$HOME/.zprofile" || printf '\n%s\n' "$SHELLENV" >> "$HOME/.zprofile"
 
-# Configure 1Password
-bash setup-1password.sh
+# 3. Everything in the Brewfile. Run here (not inside Ansible) so casks that
+#    need sudo (wireshark, tunnelblick, ...) can prompt for a password.
+if brew bundle check --file=Brewfile >/dev/null 2>&1; then
+  log "Brewfile already satisfied"
+else
+  log "Installing Brewfile packages"
+  brew bundle install --file=Brewfile --no-upgrade
+fi
+
+# 4. Ansible collections
+ansible-galaxy collection install -r requirements.yml >/dev/null
+
+# 5. GitHub auth: the dotfiles repo is private, so cloning needs credentials.
+if ! gh auth status >/dev/null 2>&1; then
+  log "Authenticating GitHub CLI (used for private repo clones)"
+  gh auth login --hostname github.com --git-protocol https --web
+fi
+gh auth setup-git
+
+# 6. Configuration playbooks. -K prompts once for sudo (Touch ID sudo, firewall).
+log "Running Ansible"
+ansible-playbook playbooks/master.yml -K "$@"
+
+# 7. Secrets: only if 1Password CLI is usable (needs the desktop app signed in
+#    with "Integrate with 1Password CLI" enabled).
+if op whoami >/dev/null 2>&1 || op account list 2>/dev/null | grep -q .; then
+  log "Rendering secret-bearing configs"
+  ansible-playbook playbooks/secrets.yml --vault-password-file ./vault-pass.sh
+else
+  log "Skipping secrets: sign into 1Password, enable CLI integration, then run:"
+  echo "    ansible-playbook playbooks/secrets.yml --vault-password-file ./vault-pass.sh"
+fi
+
+log "Done. Log out/in for trackpad, mouse and keyboard settings to fully apply."

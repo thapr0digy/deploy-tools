@@ -1,7 +1,10 @@
-- name: Install and configure terminals on macOS
+# Fonts come from the Brewfile. Runs after dotfiles.yml so oh-my-zsh sees the
+# symlinked ~/.zshrc and keeps it (KEEP_ZSHRC).
+- name: Terminal and editor setup
   hosts: localhost
+  gather_facts: false
+  tags: [terminal]
   tasks:
-
     - name: Install Oh My Zsh
       shell: |
         sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
@@ -9,28 +12,37 @@
         creates: ~/.oh-my-zsh
       environment:
         ZSH: "{{ lookup('env', 'HOME') }}/.oh-my-zsh"
-        RUNZSH: no
-        KEEP_ZSHRC: yes
+        RUNZSH: "no"
+        KEEP_ZSHRC: "yes"
 
-    - name: Add all the Nerd fonts
-      homebrew_cask:
-        name: "{{ item }}"
-      loop:
-        - font-fira-mono-nerd-font
-        - font-bitstream-vera-sans-mono-nerd-font
-        - font-hack-nerd-font
-        - font-noto-nerd-font
-        - font-sauce-code-pro-nerd-font
-        - font-space-mono-nerd-font
-        - font-terminess-ttf-nerd-font
-
-    - name: Install tmux plugin manager
+    # ZSH_THEME="passion" in .zshrc is third-party, not bundled with oh-my-zsh.
+    # Installed under $ZSH_CUSTOM/themes (not ~/.oh-my-zsh/themes as its README
+    # says) so oh-my-zsh self-updates never conflict with it.
+    # Pinned to a reviewed commit because it runs in every shell; bump on purpose.
+    # Needs `gdate` (coreutils, in Brewfile) and `bc` (ships with macOS).
+    - name: Clone passion zsh theme (pinned, only if absent)
       git:
-        repo: 'https://github.com/tmux-plugins/tpm' 
-        dest: '~/.tmux/plugins/tpm'
+        repo: https://github.com/ChesterYue/ohmyzsh-theme-passion
+        dest: ~/.oh-my-zsh/custom/themes/ohmyzsh-theme-passion
+        version: 7f06398c0a3c046f80f6162047b64a1c0ab7f76d
+        update: no
 
-    - name: Install kickstart neovim config
+    - name: Link passion theme into oh-my-zsh custom themes
+      file:
+        src: ~/.oh-my-zsh/custom/themes/ohmyzsh-theme-passion/passion.zsh-theme
+        dest: ~/.oh-my-zsh/custom/themes/passion.zsh-theme
+        state: link
+      # In --check the clone above doesn't happen, so the source can't exist yet.
+      ignore_errors: "{{ ansible_check_mode }}"
+
+    - name: Install tmux plugin manager (only if absent)
       git:
-        repo: git@github.com:thapr0digy/kickstart.nvim
+        repo: https://github.com/tmux-plugins/tpm
+        dest: ~/.tmux/plugins/tpm
+        update: no
+
+    - name: Install kickstart neovim config (only if absent)
+      git:
+        repo: https://github.com/thapr0digy/kickstart.nvim
         dest: "{{ lookup('env', 'HOME') }}/.config/nvim"
-
+        update: no

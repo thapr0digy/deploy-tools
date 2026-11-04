@@ -1,31 +1,58 @@
----
-- name: Copy over dotfile configuration
+- name: Dotfiles
   hosts: localhost
-  vars_files:
-    - api_keys.yml
+  gather_facts: false
+  tags: [dotfiles]
+  vars:
+    home: "{{ lookup('env', 'HOME') }}"
+    dotfiles_dir: "{{ home }}/dotfiles"
+    home_links: [zshrc, zsh_aliases, tmux.conf, aerospace.toml, ssh/config]
+    config_links: [tmux, sketchybar, ghostty]
   tasks:
-    - name: Clone dotfiles repository
+    # HTTPS + `gh auth setup-git` (done in start.sh) works on a fresh machine
+    # before any SSH key exists. update: no = never clobber local edits on re-run.
+    - name: Clone dotfiles repository (only if absent)
       git:
-        repo: 'git@github.com:thapr0digy/dotfiles'
-        dest: '~/dotfiles'
-        version: 'main'
-        force: true
+        repo: https://github.com/thapr0digy/dotfiles
+        dest: "{{ dotfiles_dir }}"
+        version: main
+        update: no
 
-    - name: Create symlinks for single dotfiles
+    - name: Ensure ~/.config and ~/.ssh exist
       file:
-        src: '~/dotfiles/.{{ item }}'
-        dest: '~/.{{ item }}'
-        state: link
+        path: "{{ item.path }}"
+        state: directory
+        mode: "{{ item.mode }}"
       loop:
-        - zshrc
-        - wezterm.lua
-        - zsh_aliases
-        - tmux.conf
+        - { path: ~/.config, mode: "0755" }
+        - { path: ~/.ssh, mode: "0700" }
 
-    - name: Create symlinks for subdirectories
+    - name: Inspect existing home dotfiles
+      stat:
+        path: "~/.{{ item }}"
+      loop: "{{ home_links + (config_links | map('regex_replace', '^', 'config/') | list) }}"
+      register: existing
+
+    # A fresh machine may already have a stock file (e.g. ~/.zshrc). Move it
+    # aside once instead of failing or silently overwriting it.
+    - name: Back up real files that would be replaced by links
+      command: mv "{{ home }}/.{{ item.item }}" "{{ home }}/.{{ item.item }}.pre-dotfiles"
+      args:
+        creates: "{{ home }}/.{{ item.item }}.pre-dotfiles"
+      loop: "{{ existing.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+      when: item.stat.exists and not item.stat.islnk
+
+    - name: Link single dotfiles
       file:
-        src: '~/dotfiles/.config/{{ item }}'
-        dest: '~/.config/{{ item }}'
+        src: "{{ dotfiles_dir }}/.{{ item }}"
+        dest: "~/.{{ item }}"
         state: link
-      loop:
-        - tmux
+      loop: "{{ home_links }}"
+
+    - name: Link ~/.config subdirectories
+      file:
+        src: "{{ dotfiles_dir }}/.config/{{ item }}"
+        dest: "~/.config/{{ item }}"
+        state: link
+      loop: "{{ config_links }}"

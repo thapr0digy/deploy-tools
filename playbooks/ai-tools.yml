@@ -1,29 +1,17 @@
 - name: Install Kun Chen's agent toolset (axi tooling)
   hosts: localhost
+  tags: [ai-tools]
   vars:
     # firstmate is cloned, not installed to a bin dir — you `cd` into it and run `claude`.
     firstmate_dest: "{{ ansible_env.HOME }}/firstmate"
     local_bin: "{{ ansible_env.HOME }}/.local/bin"
   tasks:
-    - name: Install prerequisites (node for npm axi tools, gh for GitHub auth)
-      homebrew:
-        name: "{{ item }}"
-        state: present
-      with_items:
-        - node
-        - gh
-
+    # node and gh come from the Brewfile; PATH for ~/.local/bin is set in apps.yml.
     - name: Ensure ~/.local/bin exists
       file:
         path: "{{ local_bin }}"
         state: directory
         mode: "0755"
-
-    - name: Ensure ~/.local/bin is on PATH
-      lineinfile:
-        path: ~/.zshrc
-        line: 'export PATH="$HOME/.local/bin:$PATH"'
-        create: yes
 
     # treehouse: prebuilt binary. Prepending ~/.local/bin to PATH steers the
     # installer to the no-sudo location instead of /usr/local/bin.
@@ -46,6 +34,7 @@
       command: npm prefix -g
       register: npm_prefix
       changed_when: false
+      check_mode: false
 
     # axi CLIs: global npm install followed by the tool's own hook setup.
     - name: Install axi CLI tools and set up their hooks

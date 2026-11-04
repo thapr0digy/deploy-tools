@@ -1,7 +1,12 @@
-- import_playbook: apps.yml
-- import_playbook: libs.yml
+# Single entry point. Order matters:
+#   packages -> macOS settings -> dotfiles (owns ~/.zshrc)
+#   -> terminal (oh-my-zsh keeps the symlinked .zshrc) -> toolchains -> pentest -> ai tools
+# Secrets are separate (playbooks/secrets.yml) because they need the vault password.
+- import_playbook: packages.yml
+- import_playbook: macos.yml
+- import_playbook: dotfiles.yml
 - import_playbook: terminal.yml
+- import_playbook: apps.yml
+- import_playbook: flameshot.yml
 - import_playbook: pentest.yml
 - import_playbook: ai-tools.yml
-- import_playbook: dotfiles.yml
-
