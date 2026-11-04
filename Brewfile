@@ -64,7 +64,6 @@ brew "notify"
 brew "chaos-client"
 brew "shuffledns"
 brew "uncover"
-brew "urlfinder"
 brew "cloudlist"
 brew "tlsx"
 brew "katana"
@@ -73,10 +72,11 @@ brew "nmap"
 brew "masscan"
 
 # ---------- Web testing ----------
+# Not here on purpose: Homebrew "gf" is GoFrame and "urlfinder" is pingc0y/URLFinder,
+# different tools with the same names. Both come from go install in pentest.yml.
 brew "ffuf"
 brew "feroxbuster"
 brew "gau"
-brew "gf"
 brew "dalfox"
 brew "sqlmap"
 brew "arjun"
