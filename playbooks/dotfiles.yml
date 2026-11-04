@@ -6,7 +6,10 @@
     home: "{{ lookup('env', 'HOME') }}"
     dotfiles_dir: "{{ home }}/dotfiles"
     home_links: [zshrc, zsh_aliases, tmux.conf, aerospace.toml, ssh/config]
-    config_links: [tmux, sketchybar, ghostty]
+    config_links: [tmux, sketchybar, borders, ghostty]
+    # Started as launchd services (login start + restart on crash) once their
+    # config is linked. AeroSpace no longer launches them.
+    brew_services: [sketchybar, borders]
   tasks:
     # HTTPS + `gh auth setup-git` (done in start.sh) works on a fresh machine
     # before any SSH key exists. update: no = never clobber local edits on re-run.
@@ -56,3 +59,24 @@
         dest: "~/.config/{{ item }}"
         state: link
       loop: "{{ config_links }}"
+
+    - name: Read brew service states
+      command: brew services list --json
+      register: brew_services_list
+      changed_when: false
+      check_mode: false
+
+    # A copy launched outside launchd (e.g. by an older AeroSpace config) would
+    # block the service's instance, so stop it before the first start.
+    - name: Stop copies running outside brew services
+      command: pkill -x {{ item }}
+      loop: "{{ brew_services }}"
+      when: (brew_services_list.stdout | from_json | selectattr('name', 'equalto', item) | map(attribute='status') | first | default('none')) != 'started'
+      register: pkill_result
+      changed_when: pkill_result.rc == 0
+      failed_when: pkill_result.rc > 1
+
+    - name: Start sketchybar and borders services
+      command: brew services start {{ item }}
+      loop: "{{ brew_services }}"
+      when: (brew_services_list.stdout | from_json | selectattr('name', 'equalto', item) | map(attribute='status') | first | default('none')) != 'started'
