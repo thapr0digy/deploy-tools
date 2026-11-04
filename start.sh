@@ -24,7 +24,15 @@ SHELLENV='eval "$(/opt/homebrew/bin/brew shellenv)"'
 touch "$HOME/.zprofile"
 grep -qF "brew shellenv" "$HOME/.zprofile" || printf '\n%s\n' "$SHELLENV" >> "$HOME/.zprofile"
 
-# 3. Everything in the Brewfile. Run here (not inside Ansible) so casks that
+# 3a. Homebrew 7+ refuses third-party tap packages until trusted. Trust only
+#     the specific tap/name entries the Brewfile lists, not whole taps.
+grep -oE '^(brew|cask) "[^"/]+/[^"/]+/[^"]+"' Brewfile | tr -d '"' |
+while read -r kind name; do
+  flag=--formula; [ "$kind" = cask ] && flag=--cask
+  brew trust -q "$flag" "$name"
+done
+
+# 3b. Everything in the Brewfile. Run here (not inside Ansible) so casks that
 #    need sudo (wireshark, tunnelblick, ...) can prompt for a password.
 if brew bundle check --file=Brewfile >/dev/null 2>&1; then
   log "Brewfile already satisfied"
@@ -47,14 +55,13 @@ gh auth setup-git
 log "Running Ansible"
 ansible-playbook playbooks/master.yml -K "$@"
 
-# 7. Secrets: only if 1Password CLI is usable (needs the desktop app signed in
-#    with "Integrate with 1Password CLI" enabled).
-if op whoami >/dev/null 2>&1 || op account list 2>/dev/null | grep -q .; then
-  log "Rendering secret-bearing configs"
-  ansible-playbook playbooks/secrets.yml --vault-password-file ./vault-pass.sh
+# 7. Secret config files from 1Password (needs the desktop app's CLI integration)
+if op account list 2>/dev/null | grep -q .; then
+  log "Copying secret config files from 1Password"
+  ansible-playbook playbooks/secrets.yml
 else
-  log "Skipping secrets: sign into 1Password, enable CLI integration, then run:"
-  echo "    ansible-playbook playbooks/secrets.yml --vault-password-file ./vault-pass.sh"
+  log "Skipping secrets: in 1Password > Settings > Developer enable CLI integration, then run:"
+  echo "    ansible-playbook playbooks/secrets.yml"
 fi
 
 log "Done. Log out/in for trackpad, mouse and keyboard settings to fully apply."
