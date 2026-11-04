@@ -21,6 +21,7 @@
         - python
         - python-setuptools
         - protobuf
+        - tree-sitter
 
     - name: Install Rust tools
       homebrew:
@@ -39,11 +40,13 @@
         name: "{{ item }}"
         state: present
       with_items:
+        - awscli
         - coreutils
         - direnv
         - ffmpeg
         - jq
         - neovim
+        - npm
         - poppler
         - semgrep
         - sevenzip
