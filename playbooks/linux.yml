@@ -1,29 +1,27 @@
-host: localhost
-tasks:
+# Debian/Ubuntu equivalent (not part of master.yml). Run with -K.
+- name: Linux essentials
+  hosts: localhost
+  become: true
+  tasks:
+    - name: Install prerequisites
+      apt:
+        name: [gnupg, curl, lsb-release]
+        update_cache: true
+        cache_valid_time: 3600
 
-  - name: Add HashiCorp GPG key
-    apt_key:
-      url: https://apt.releases.hashicorp.com/gpg
-      state: present
+    - name: Add HashiCorp signing key
+      get_url:
+        url: https://apt.releases.hashicorp.com/gpg
+        dest: /usr/share/keyrings/hashicorp.asc
+        mode: "0644"
 
-  - name: Add HashiCorp repository
-    apt_repository:
-      repo: "deb [arch=amd64] https://apt.releases.hashicorp.com $(lsb_release -cs) main"
-      state: present
+    - name: Add HashiCorp repository
+      apt_repository:
+        repo: "deb [signed-by=/usr/share/keyrings/hashicorp.asc] https://apt.releases.hashicorp.com {{ ansible_distribution_release }} main"
+        filename: hashicorp
 
-  - name: Update Debian apt cache
-    apt:
-      update_cache: yes
-
-  - name: Install essential build tools
-    apt:
-      name: "{{ item }}"
-      state: latest
-      update_cache: yes
-    with_items:
-      - golang
-      - python3
-      - python3-pip
-      - gnupg
-      - terraform
-
+    - name: Install build tools
+      apt:
+        name: [golang, python3, python3-pip, pipx, terraform]
+        update_cache: true
+        cache_valid_time: 3600

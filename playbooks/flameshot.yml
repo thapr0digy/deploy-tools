@@ -1,0 +1,88 @@
+# Flameshot screenshot tool.
+# The Homebrew cask is disabled (2026-09-01: fails Gatekeeper; the app is only
+# ad-hoc signed, not notarized), so install the official GitHub release DMG.
+# Integrity: pinned version + SHA-256 from the GitHub release.
+# Idempotent: skipped when the installed version already matches.
+# To upgrade: bump flameshot_version/flameshot_tag and both checksums.
+- name: Flameshot
+  hosts: localhost
+  gather_facts: false
+  tags: [flameshot]
+  vars:
+    home: "{{ lookup('env', 'HOME') }}"
+    flameshot_version: "14.0.0"
+    flameshot_tag: v14.0.0
+    flameshot_arch: "{{ 'arm64' if lookup('pipe', 'uname -m') == 'arm64' else 'intel' }}"
+    flameshot_dmg: "Flameshot-14.0-macos-{{ flameshot_arch }}.dmg"
+    flameshot_sha256:
+      arm64: bb0cccb2223ce0f4bfea00d90658e85fb5dc17aa7773bf2b22c70ffdb23d7221
+      intel: 871653260d9298db2e2a85e121c514f753dfdca94dccabbd74c142a2438f3d78
+    flameshot_app: /Applications/Flameshot.app
+  tasks:
+    - name: Read installed Flameshot version
+      command: defaults read {{ flameshot_app }}/Contents/Info CFBundleShortVersionString
+      register: flameshot_installed
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Install Flameshot {{ flameshot_version }}
+      when: flameshot_installed.stdout != flameshot_version
+      block:
+        - name: Create temporary download directory
+          tempfile:
+            state: directory
+            suffix: flameshot
+          register: fs_tmp
+          check_mode: false
+
+        - name: Download DMG (checksum verified)
+          get_url:
+            url: "https://github.com/flameshot-org/flameshot/releases/download/{{ flameshot_tag }}/{{ flameshot_dmg }}"
+            dest: "{{ fs_tmp.path }}/flameshot.dmg"
+            checksum: "sha256:{{ flameshot_sha256[flameshot_arch] }}"
+
+        - name: Mount DMG read-only
+          command: hdiutil attach -nobrowse -readonly -mountpoint {{ fs_tmp.path }}/mnt {{ fs_tmp.path }}/flameshot.dmg
+
+        - name: Remove previous version
+          file:
+            path: "{{ flameshot_app }}"
+            state: absent
+
+        - name: Copy Flameshot.app to /Applications
+          command: ditto {{ fs_tmp.path }}/mnt/Flameshot.app {{ flameshot_app }}
+
+      always:
+        - name: Unmount DMG
+          command: hdiutil detach {{ fs_tmp.path }}/mnt
+          failed_when: false
+          when: fs_tmp.path is defined
+
+        - name: Remove temporary directory
+          file:
+            path: "{{ fs_tmp.path }}"
+            state: absent
+          when: fs_tmp.path is defined
+          # tempfile runs even in --check, so cleanup must too
+          check_mode: false
+
+    # Save to the same folder as native macOS screenshots (macos.yml).
+    - name: Configure Flameshot
+      community.general.ini_file:
+        path: ~/.config/flameshot/flameshot.ini
+        section: General
+        option: "{{ item.key }}"
+        value: "{{ item.value }}"
+        no_extra_spaces: true
+        create: true
+      loop:
+        - { key: savePath, value: "{{ home }}/Screenshots" }
+        - { key: savePathFixed, value: "true" }
+        - { key: startupLaunch, value: "true" }
+        - { key: showStartupLaunchMessage, value: "false" }
+        - { key: showHelp, value: "false" }
+        # Version is pinned here, so don't nag about updates
+        - { key: checkForUpdates, value: "false" }
+      loop_control:
+        label: "{{ item.key }}"

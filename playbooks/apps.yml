@@ -1,88 +1,27 @@
-- name: Add all necessary applications
+# Toolchains not managed by Homebrew, plus shell PATH wiring.
+# Homebrew packages live in the Brewfile.
+- name: Toolchains and PATH
   hosts: localhost
+  gather_facts: false
+  tags: [apps]
   tasks:
-    - name: Install homebrew
-      shell: |
-        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    # ~/.zshrc is owned by the dotfiles repo (symlink), so tool PATHs go in
+    # ~/.zprofile as one managed block instead of being appended to .zshrc.
+    - name: Add tool bin directories to PATH
+      blockinfile:
+        path: ~/.zprofile
+        create: true
+        marker: "# {mark} deploy-tools PATH"
+        block: |
+          # go/bin last so Homebrew-packaged tools win over stale go-install copies
+          export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/go/bin"
+
+    - name: Install Claude Code
+      shell: curl -fsSL https://claude.ai/install.sh | bash
       args:
-        creates: /opt/homebrew/bin/brew
+        creates: ~/.local/bin/claude
 
-    - name: Install build tools
-      homebrew:
-        name: "{{ item }}"
-        state: present 
-      with_items:
-        - docker
-        - colima
-        - llvm
-        - git
-        - go
-        - kubectl
-        - python
-        - python-setuptools
-        - protobuf
-        - tree-sitter
-
-    - name: Install Rust tools
-      homebrew:
-        name: "{{ item }}"
-        state: present
-      with_items:
-        - bat
-        - ripgrep
-        - eza
-        - fd
-        - fzf
-        - git-delta
-
-    - name: Install necessary apps
-      homebrew:
-        name: "{{ item }}"
-        state: present
-      with_items:
-        - awscli
-        - coreutils
-        - direnv
-        - ffmpeg
-        - jq
-        - neovim
-        - npm
-        - poppler
-        - semgrep
-        - sevenzip
-        - tmux
-        - tlrc
-        - yazi
-        - zoxide
-
-    - name: Install Homebrew cask apps
-      homebrew_cask:
-        name: "{{ item }}"
-        state: present
-      with_items:
-        - 1password-cli
-        - ghostty
-        - google-cloud-sdk
-
-    - name: Install Rust using rustup
-      shell: |
-        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+    - name: Install Rust via rustup
+      shell: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path
       args:
         creates: ~/.cargo/bin/rustc
-
-    - name: Ensure Cargo's bin directory is in PATH
-      lineinfile:
-        path: ~/.zshrc
-        line: 'export PATH="$HOME/.cargo/bin:$PATH"'
-        create: yes
-
-    - name: Install Terraform tap
-      homebrew_tap:
-        name: hashicorp/tap
-        state: present
-
-    - name: Install Terraform
-      homebrew:
-        name: hashicorp/tap/terraform
-        state: present
-
