@@ -52,6 +52,7 @@ brew "git-delta"
 brew "direnv"
 brew "ffmpeg"
 brew "jq"
+brew "yq"
 brew "neovim"
 brew "poppler"
 brew "sevenzip"
@@ -61,18 +62,19 @@ brew "yazi"
 brew "zoxide"
 
 # ---------- Recon (ProjectDiscovery & friends, prebuilt bottles) ----------
+# Not here on purpose: chaos, uncover, mapcidr, shuffledns, notify, proxify.
+# Their bottles are built with cgo and segfault at startup in go-m1cpu on
+# macOS 27; pentest.yml builds them with CGO_ENABLED=0 instead.
 brew "libpcap"
 brew "subfinder"
 brew "httpx"
 brew "nuclei"
 brew "naabu"
 brew "dnsx"
-brew "proxify"
-brew "mapcidr"
-brew "notify"
-brew "chaos-client"
-brew "shuffledns"
-brew "uncover"
+brew "massdns"         # resolver engine required by shuffledns and puredns
+brew "asnmap"          # org/domain -> ASN -> netblocks
+brew "dnstwist"        # lookalike / typosquat domains
+brew "theharvester"    # emails, hosts, names from public sources
 brew "cloudlist"
 brew "tlsx"
 brew "katana"
@@ -99,6 +101,7 @@ brew "prowler"         # GCP + Google Workspace providers
 brew "scoutsuite"      # GCP
 brew "cloudfox"        # GCP attack-path enumeration
 brew "trivy"           # containers / IaC / k8s
+brew "s3scanner"       # public/misconfigured buckets on S3-compatible APIs
 brew "gitleaks"
 brew "trufflehog"
 brew "semgrep"
